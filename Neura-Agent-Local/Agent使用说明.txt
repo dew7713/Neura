@@ -1,0 +1,2 @@
+运行需要 Python 3。在 PowerShell 中设置 $env:NEURA_API_KEY="你的密钥"，然后在同一窗口运行 python server.py 并访问 http://127.0.0.1:8765 。也可预设环境变量后双击「启动 Agent.bat」。兼容接口可设置 NEURA_BASE_URL（含 /v1）和 NEURA_MODEL，需要支持 Chat Completions 和 JSON 对象输出。原启动方式仍可用于离线体验。
+点击右上角 N 即可聊天或开始练习。练习后再次打开 N，选择「记录练习后的感受」。初测后的「结束调节并复测」可查看指标对比。

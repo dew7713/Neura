@@ -1,0 +1,14 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Neura · 情绪伴侣</title><meta name="description" content="连接、感知、调节与复测。Neura 脑机情绪体验原型。"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="agent.css"></head><body><aside><a class="brand" href="#test" data-page="test"><span>n</span> neura<small>情绪伴侣</small></a><div class="navlabel">你的情绪空间</div><nav class="center-nav">
+<div class="nav-group-label">01 情绪感知中心</div>
+<button data-page="test">◉ <span>情绪测试</span></button><button data-page="result">▥ <span>测试报告</span></button><button data-page="calibration">⌁ <span>设备校准</span></button>
+<div class="nav-group-label">02 AI 智能中心</div>
+<button data-page="ai">✦ <span>AI 情绪助手</span></button><button data-page="plan">✧ <span>个性化计划</span></button><button data-page="profile">◎ <span>情绪画像</span></button>
+<div class="nav-group-label">03 情绪调节中心</div>
+<button data-page="relax">♫ <span>调节空间</span></button><button data-page="feedback">♡ <span>效果反馈</span></button>
+<div class="nav-group-label">04 成长数据中心</div>
+<button data-page="history">◷ <span>历史记录</span></button><button data-page="calendar">▦ <span>情绪日历</span></button><button data-page="analytics">⌁ <span>趋势分析</span></button><button data-page="reports">▤ <span>周报月报</span></button>
+<div class="nav-group-label">05 个人管理中心</div>
+<button data-page="privacy">◇ <span>隐私中心</span></button><button data-page="users">♙ <span>用户管理</span></button><button data-page="reminders">◷ <span>个性化提醒</span></button><button data-page="accessibility">◐ <span>无障碍设置</span></button>
+</nav><div class="asidebottom"><div class="mini-orb"></div><b>留一点时间给自己</b><p>从感知开始，慢慢找回节奏。</p><small>NEURA / EMOTION LAB</small></div></aside><main><header><span>个人情绪空间 <i>/</i> <b id="crumb">情绪测试</b></span><span class="badge">体验模式 · 非医疗诊断</span></header><div class="heading"><div><div class="eyebrow">CONNECT WITH YOURSELF</div><h1 id="title">此刻，听见你的情绪</h1><p id="subtitle">连接你的脑机设备，或先用模拟数据，开启一次情绪探索。</p></div><button class="avatar" id="agentOpen" aria-label="打开Synn" title="Synn"><span class="synn-launch-icon"><span class="synn-sprite" aria-hidden="true"><span class="synn-face"></span><span class="synn-spark"></span></span></span><span class="synn-launch-label">和 Synn 聊聊</span></button></div><section class="welcome-card" id="welcomeCard" aria-labelledby="welcomeTitle" hidden>
+  <div class="welcome-copy"><span class="welcome-time" id="welcomeTime"></span><h2 id="welcomeTitle"></h2><p id="welcomeMessage"></p></div>
+</section><div class="steps"><span class="current">01 连接与测试</span><i></i><span>02 了解情绪</span><i></i><span>03 专属调节</span><i></i><span>04 再次感知</span></div><div id="content"></div><footer><span>NEURA — A MOMENT FOR YOUR MIND</span><span>五大功能中心 · 本地优先 · 用户自主管理</span></footer></main><div id="toast" role="status"></div><script src="app.js"></script><script src="bridge.js"></script><script src="agent.js"></script></body></html>

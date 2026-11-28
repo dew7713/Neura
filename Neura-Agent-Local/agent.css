@@ -1,0 +1,139 @@
+#agentOpen { display:grid; place-items:center; padding:0; cursor:pointer; flex-shrink:0; font-weight:800; box-shadow:0 3px 14px #5e4a8530; }
+.neura-agent { box-sizing:border-box; margin:auto; width:min(560px,calc(100% - 24px)); max-height:calc(100dvh - 24px); padding:0; border:1px solid #ded8ec; border-radius:26px; background:#faf9fd; color:#28223b; box-shadow:0 28px 100px #28223b55; }
+.neura-agent::backdrop { background:#211a385c; backdrop-filter:blur(5px); }
+.agent-head { display:flex; align-items:center; gap:14px; padding:20px 23px; background:linear-gradient(115deg,#efe5fc,#e5f3ef); border-bottom:1px solid #e5dff1; }
+.agent-head h2,.agent-head p { margin:0; }
+.agent-head h2 { font-size:1.35rem; }
+.agent-head p,.agent-context span,.neura-agent small { color:#554c67; font-size:.82rem; }
+.agent-mark { display:grid; place-items:center; width:46px; height:46px; border-radius:16px; background:#62478b; color:white; font-weight:800; }
+.agent-close { margin-left:auto; border:0; border-radius:50%; background:#ffffffa0; color:#382c50; width:36px; height:36px; font-size:1.35rem; cursor:pointer; }
+.agent-context { display:flex; gap:5px 12px; align-items:center; flex-wrap:wrap; margin:14px 20px 0; padding:10px 12px; background:#ede8f7; border-radius:12px; font-size:.8rem; }
+.neura-agent #messages { display:flex; flex-direction:column; gap:10px; overflow:auto; min-height:90px; max-height:30dvh; padding:16px 20px; }
+.neura-agent #messages p { margin:0; max-width:88%; padding:10px 14px; border-radius:15px 15px 15px 4px; font-size:.9rem; line-height:1.55; white-space:pre-wrap; overflow-wrap:anywhere; }
+.agent-reply { align-self:flex-start; background:#eeeaf7; }
+.neura-agent #messages .agent-user { align-self:flex-end; background:#62478b; color:white; border-radius:15px 15px 4px 15px; }
+.agent-practices { padding:0 20px 14px; font-size:.85rem; }
+.neura-agent #actions { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px; margin-top:7px; }
+.agent-tool { border:1px solid #ded7eb; background:white; color:#423354; border-radius:12px; padding:8px 4px; font-size:inherit; cursor:pointer; }
+.agent-tool span { display:block; color:#674894; font-size:1.25rem; }
+.neura-agent button:hover { filter:brightness(.94); }
+.neura-agent #effect { margin-top:8px; border:0; background:transparent; color:#5b3b81; cursor:pointer; padding:4px 0; }
+.neura-agent form { border-top:1px solid #e3dced; padding:14px 20px 16px; background:white; }
+.agent-compose { display:flex; gap:8px; }
+.agent-compose input { min-width:0; flex:1; border:1px solid #d9cfe7; border-radius:12px; padding:10px; font-size:1rem; }
+.agent-compose .btn { flex-shrink:0; }
+.agent-share { display:block; margin-top:10px; font-size:.82rem; }
+.agent-share input { width:auto; accent-color:#62478b; }
+.neura-agent :focus-visible { outline:2px solid #7553a5; outline-offset:2px; }
+.neura-agent[open] { display:flex; flex-direction:column; height:min(710px,calc(100dvh - 24px)); width:min(620px,calc(100% - 24px)); overflow:hidden; }
+.agent-head { flex-shrink:0; }
+.neura-agent #messages { flex:1; min-height:0; max-height:none; background:#faf8ff; padding:18px 22px; }
+.neura-agent #messages > * { flex-shrink:0; }
+.neura-agent #messages .agent-tool { align-self:flex-start; padding:7px 12px; }
+.neura-agent #messages .agent-tool span { display:inline; margin-right:6px; }
+.agent-practices { padding:8px 20px; background:#faf8ff; }
+.agent-practices > strong { display:none; }
+.neura-agent #actions { display:flex; flex-wrap:wrap; margin:0; }
+.neura-agent #actions .agent-tool { padding:5px 10px; border-radius:999px; font-size:.8rem; }
+.neura-agent #actions .agent-tool span { display:inline; margin-right:5px; }
+.neura-agent form { flex-shrink:0; }
+.agent-settings { margin-top:6px; font-size:.76rem; color:#554c67; }
+.agent-settings summary { cursor:pointer; }
+.agent-settings p { margin:4px 0; }
+@media (max-width:520px) {
+  .neura-agent[open] { width:100%; height:100dvh; max-height:100dvh; max-width:100%; border:0; border-radius:0; }
+}
+.agent-new { margin-left:auto; border:1px solid #d7cbe9; border-radius:999px; background:#fff9; color:#423354; padding:6px 11px; cursor:pointer; }
+.agent-new:disabled { opacity:.5; cursor:wait; }
+.agent-head .agent-close { margin-left:0; flex-shrink:0; }
+.agent-pending { opacity:.72; }
+
+#agentOpen .synn-launch-icon,
+.neura-agent .agent-mark {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 25%, #fcf8ff, #e5d8fa 72%, #d4c3f2);
+  box-shadow: 0 3px 13px #40307126;
+}
+#agentOpen {
+  width: auto;
+  height: auto;
+  border: 0;
+  border-radius: 12px;
+  gap: 5px;
+  background: transparent;
+  box-shadow: none;
+}
+#agentOpen:hover .synn-launch-icon { box-shadow: 0 4px 16px #56379a55; }
+.synn-launch-label { color: #64468d; font-size: .7rem; white-space: nowrap; }
+#agentOpen:focus-visible { outline: 2px solid #7553a5; outline-offset: 3px; }
+.synn-sprite {
+  position: relative;
+  display: block;
+  width: 40px;
+  height: 38px;
+}
+.synn-face {
+  position: absolute;
+  left: 6px;
+  top: 11px;
+  width: 27px;
+  height: 22px;
+  border-radius: 49% 50% 48% 43%;
+  background:
+    radial-gradient(ellipse at 28% 66%, #f1a9ce 0 8%, transparent 10%),
+    radial-gradient(ellipse at 72% 66%, #f1a9ce 0 8%, transparent 10%),
+    linear-gradient(150deg, #f7ecff, #d0b5f3 56%, #ad88e0);
+  box-shadow: inset 0 0 0 1px #a182d1, 0 2px 3px #513d6b33;
+}
+.synn-sprite::before,
+.synn-sprite::after {
+  content: "";
+  position: absolute;
+  top: 9px;
+  width: 13px;
+  height: 13px;
+  border: 1px solid #a182d1;
+  background: linear-gradient(140deg, #f5dcff, #bb9be8);
+  border-radius: 2px 75% 45% 75%;
+}
+.synn-sprite::before { left: 3px; transform: rotate(-10deg); }
+.synn-sprite::after { right: 3px; transform: scaleX(-1) rotate(-10deg); }
+.synn-face { z-index: 1; }
+.synn-face::before {
+  content: "";
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  width: 3px;
+  height: 4px;
+  border-radius: 50%;
+  background: #392452;
+  box-shadow: 8px 0 #392452;
+}
+.synn-face::after {
+  content: "";
+  position: absolute;
+  top: 11px;
+  left: 11px;
+  width: 5px;
+  height: 4px;
+  border-bottom: 1.4px solid #583973;
+  border-radius: 50%;
+}
+.synn-spark {
+  position: absolute;
+  z-index: 2;
+  top: 3px;
+  right: 4px;
+  width: 9px;
+  height: 9px;
+  background: #9862ce;
+  clip-path: polygon(50% 0, 65% 35%, 100% 50%, 65% 65%, 50% 100%, 35% 65%, 0 50%, 35% 35%);
+}

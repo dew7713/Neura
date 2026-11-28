@@ -1,0 +1,2 @@
+安装并启动 Ollama for Windows，然后在终端运行 ollama pull qwen2.5:3b。下载完成后双击「启动本地 AI.bat」，打开 http://127.0.0.1:8765 并点击 N。收到回复后标题显示「本地 AI 对话」。
+如已有支持 JSON 输出的 Ollama 模型，可在 PowerShell 设置 $env:NEURA_LOCAL_MODEL="ollama list 显示的模型名称"，再运行 python server.py。对话仅发送到本机 Ollama。

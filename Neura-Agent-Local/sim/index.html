@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Neura · 前端硬件仿真实验台</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">N</div>
+      <div>
+        <div class="brand-name">Neura · 硬件仿真实验台</div>
+        <div class="brand-sub">脑机接口 + 心率 · 情绪调节课题</div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <span class="pill" id="status-pill">● 离线仿真 · 无需后端</span>
+      <a class="ghost-btn" href="使用说明.md" target="_blank">使用说明</a>
+    </div>
+  </header>
+
+  <div class="tabs" id="tabs">
+    <button class="tab active" data-tab="afe"><span class="tab-num">01</span> EEG 前端仿真</button>
+    <button class="tab" data-tab="hrv"><span class="tab-num">02</span> HR/HRV 链路</button>
+    <button class="tab" data-tab="loop"><span class="tab-num">03</span> 闭环情绪调节</button>
+  </div>
+
+  <main class="content">
+
+    <!-- ============ TAB 1: EEG 前端 ============ -->
+    <section class="panel active" id="panel-afe">
+      <div class="page-head">
+        <div>
+          <h1>EEG 前端行为级仿真 <span class="chip">ADS1299</span></h1>
+          <p>电极—皮肤界面、噪声预算、50Hz 共模抑制与 24 位动态范围。拖动参数，曲线与结论实时更新。</p>
+        </div>
+        <button class="reset-btn" data-reset="afe">↺ 恢复默认</button>
+      </div>
+
+      <div class="controls" id="afe-controls">
+        <div class="control">
+          <label>电极阻抗 Re <span class="val" id="afe-Re-val"></span></label>
+          <input type="range" id="afe-Re" min="2" max="6" step="0.02" value="4">
+          <div class="scale"><span>100Ω</span><span>1MΩ</span></div>
+        </div>
+        <div class="control">
+          <label>电极阻抗不平衡 ΔZ <span class="val" id="afe-dZ-val"></span></label>
+          <input type="range" id="afe-dZ" min="1" max="6" step="0.02" value="4">
+          <div class="scale"><span>10Ω</span><span>1MΩ</span></div>
+        </div>
+        <div class="control">
+          <label>浮地共模 V<sub>CM</sub> <span class="val" id="afe-Vcm-val"></span></label>
+          <input type="range" id="afe-Vcm" min="1" max="20" step="0.5" value="10">
+          <div class="scale"><span>1V</span><span>20V</span></div>
+        </div>
+        <div class="control">
+          <label>BIAS / DRL 环路增益 <span class="val" id="afe-DRL-val"></span></label>
+          <input type="range" id="afe-DRL" min="0" max="60" step="1" value="40">
+          <div class="scale"><span>关闭</span><span>60dB</span></div>
+        </div>
+        <div class="control">
+          <label>芯片本征 CMRR <span class="val" id="afe-CMRR-val"></span></label>
+          <input type="range" id="afe-CMRR" min="70" max="130" step="1" value="110">
+          <div class="scale"><span>70dB</span><span>130dB</span></div>
+        </div>
+        <div class="control">
+          <label>输入电容 C<sub>IN</sub> <span class="val" id="afe-Cin-val"></span></label>
+          <input type="range" id="afe-Cin" min="5" max="100" step="1" value="20">
+          <div class="scale"><span>5pF</span><span>100pF</span></div>
+        </div>
+      </div>
+
+      <div class="metrics" id="afe-metrics"></div>
+
+      <div class="chart-grid afe-grid">
+        <div class="card chart-card">
+          <div class="card-head"><h3>① 噪声预算 vs 电极阻抗</h3><span class="card-note">总噪声 = √(电极热噪声² + 芯片本底²)</span></div>
+          <div class="canvas-wrap"><canvas id="afe-chart-noise"></canvas></div>
+        </div>
+        <div class="card chart-card">
+          <div class="card-head"><h3>② 50Hz 共模抑制</h3><span class="card-note">虚线 α=20µV 为"可测门槛"</span></div>
+          <div class="canvas-wrap"><canvas id="afe-chart-cmrr"></canvas></div>
+        </div>
+        <div class="card chart-card wide">
+          <div class="card-head"><h3>③ α 节律时域恢复</h3><span class="card-note">原始 = α(10Hz) + 50Hz 工频 + 噪声；恢复 = 8–13Hz 带通 + 50Hz 陷波</span></div>
+          <div class="canvas-wrap"><canvas id="afe-chart-time"></canvas></div>
+        </div>
+        <div class="card chart-card wide">
+          <div class="card-head"><h3>④ 24 位动态范围</h3><span class="card-note">对数刻度：µV 级脑波与 mV 级偏置可同时量化（对齐报告 LSB 口径）</span></div>
+          <div class="canvas-wrap"><canvas id="afe-chart-dr"></canvas></div>
+        </div>
+      </div>
+      <div class="callout" id="afe-callout"></div>
+    </section>
+
+    <!-- ============ TAB 2: HR/HRV ============ -->
+    <section class="panel" id="panel-hrv">
+      <div class="page-head">
+        <div>
+          <h1>HR/HRV 链路仿真 <span class="chip">MKS-142</span></h1>
+          <p>呼吸性窦性心律不齐(RSA) → PPG → 峰值检测 + 抛物线插值 → RMSSD。看采样率如何决定心率变异性的精度。</p>
+        </div>
+        <button class="reset-btn" data-reset="hrv">↺ 恢复默认</button>
+      </div>
+
+      <div class="controls" id="hrv-controls">
+        <div class="control">
+          <label>采样率 f<sub>s</sub> <span class="val" id="hrv-fs-val"></span></label>
+          <select id="hrv-fs">
+            <option value="25">25 Hz</option>
+            <option value="50" selected>50 Hz · MKS-142</option>
+            <option value="100">100 Hz</option>
+            <option value="250">250 Hz · ADS1299</option>
+            <option value="500">500 Hz</option>
+            <option value="1000">1000 Hz</option>
+          </select>
+        </div>
+        <div class="control">
+          <label>PPG 噪声 <span class="val" id="hrv-noise-val"></span></label>
+          <input type="range" id="hrv-noise" min="0" max="150" step="1" value="30">
+          <div class="scale"><span>干净</span><span>运动伪迹</span></div>
+        </div>
+        <div class="control">
+          <label>RSA 幅度（呼吸调制） <span class="val" id="hrv-rsa-val"></span></label>
+          <input type="range" id="hrv-rsa" min="0" max="80" step="1" value="40">
+          <div class="scale"><span>0 ms</span><span>80 ms</span></div>
+        </div>
+        <div class="control">
+          <label>ADC 位数 <span class="val" id="hrv-bits-val"></span></label>
+          <input type="range" id="hrv-bits" min="8" max="24" step="1" value="24">
+          <div class="scale"><span>8 bit</span><span>24 bit</span></div>
+        </div>
+      </div>
+
+      <div class="metrics" id="hrv-metrics"></div>
+
+      <div class="chart-grid hrv-grid">
+        <div class="card chart-card wide">
+          <div class="card-head"><h3>① PPG 波形与搏动峰定位</h3><span class="card-note">红▲ = 检测到的搏动峰；抛物线插值把峰定位到亚采样精度</span></div>
+          <div class="canvas-wrap"><canvas id="hrv-chart-ppg"></canvas></div>
+        </div>
+        <div class="card chart-card">
+          <div class="card-head"><h3>② RMSSD 误差 vs 采样率</h3><span class="card-note">同一信号按不同 f<sub>s</sub> 抽取重估，细网格为基准</span></div>
+          <div class="canvas-wrap"><canvas id="hrv-chart-error"></canvas></div>
+        </div>
+        <div class="card chart-card">
+          <div class="card-head"><h3>③ RR 间期序列（RSA @0.1Hz）</h3><span class="card-note">相邻 RR 差值的均方根即 RMSSD</span></div>
+          <div class="canvas-wrap"><canvas id="hrv-chart-rr"></canvas></div>
+        </div>
+      </div>
+      <div class="callout" id="hrv-callout"></div>
+    </section>
+
+    <!-- ============ TAB 3: 闭环调节 ============ -->
+    <section class="panel" id="panel-loop">
+      <div class="page-head">
+        <div>
+          <h1>闭环情绪调节 <span class="chip">概念演示</span></h1>
+          <p>呼吸引导(6 次/分) → 副交感张力↑ → RSA/HRV(RMSSD)↑ → 唤醒度↓。播放动画，观察"测量—反馈—调节"闭环。</p>
+        </div>
+        <button class="reset-btn" data-reset="loop">↺ 恢复默认</button>
+      </div>
+
+      <div class="controls" id="loop-controls">
+        <div class="control">
+          <label>呼吸引导开始时刻 <span class="val" id="loop-start-val"></span></label>
+          <input type="range" id="loop-start" min="0" max="180" step="5" value="60">
+          <div class="scale"><span>0 min</span><span>3 min</span></div>
+        </div>
+        <div class="control">
+          <label>副交感上升时间常数 τ <span class="val" id="loop-tau-val"></span></label>
+          <input type="range" id="loop-tau" min="30" max="300" step="5" value="130">
+          <div class="scale"><span>30 s</span><span>300 s</span></div>
+        </div>
+        <div class="control">
+          <label>引导前基线唤醒度 <span class="val" id="loop-arousal-val"></span></label>
+          <input type="range" id="loop-arousal" min="40" max="95" step="1" value="85">
+          <div class="scale"><span>0.40</span><span>0.95</span></div>
+        </div>
+        <div class="control">
+          <label>播放 <span class="val" id="loop-play-val">0.0×</span></label>
+          <div class="play-row">
+            <button class="play-btn" id="loop-play">▶ 播放</button>
+            <select id="loop-speed">
+              <option value="10">10×</option>
+              <option value="30" selected>30×</option>
+              <option value="60">60×</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="metrics" id="loop-metrics"></div>
+
+      <div class="chart-grid loop-grid">
+        <div class="card chart-card wide">
+          <div class="card-head"><h3>心率 · HR (bpm)</h3><span class="card-note">副交感张力 P↑ → 平均心率↓，并出现 0.1Hz RSA 波动</span></div>
+          <div class="canvas-wrap short"><canvas id="loop-chart-hr"></canvas></div>
+        </div>
+        <div class="card chart-card wide">
+          <div class="card-head"><h3>HRV · RMSSD (ms)</h3><span class="card-note">RMSSD↑ = 迷走/副交感激活，情绪更有余量</span></div>
+          <div class="canvas-wrap short"><canvas id="loop-chart-rmssd"></canvas></div>
+        </div>
+        <div class="card chart-card wide">
+          <div class="card-head"><h3>唤醒度（代理量）</h3><span class="card-note">arousal = 1 − P(t)，呼吸引导后单调下降</span></div>
+          <div class="canvas-wrap short"><canvas id="loop-chart-arousal"></canvas></div>
+        </div>
+      </div>
+      <div class="callout" id="loop-callout"></div>
+
+      <div class="bridge-panel" id="bridge-panel">
+        <div class="bridge-info">
+          <b>与 Neura 前端联动</b>
+          <p id="bridge-status">独立运行模式 · 未检测到 Neura 前端</p>
+        </div>
+        <button class="bridge-btn" id="bridge-send" disabled>回传生理数据到 Neura →</button>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <span>Neura 前端硬件仿真实验台 · 课程作业演示</span>
+    <span>行为级仿真，非医疗器械 · 数值口径对齐后端 <code>outputs/summary.txt</code></span>
+  </footer>
+</div>
+
+<script src="js/utils.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/simAfe.js"></script>
+<script src="js/simHrv.js"></script>
+<script src="js/simLoop.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
