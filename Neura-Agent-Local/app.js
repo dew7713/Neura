@@ -1,5 +1,32 @@
 const $=s=>document.querySelector(s);let page='test',mode='sim',socket=null,connected=false,lastFrame=null,lastAt=0,running=false,samples=[],first=null,second=null,isRetest=false,elapsed=0,timer=null,scenario='random',audio=null,master=null,mediaAudio=null,playing=false,seconds=0,track=0,kind='music',volume=.25;const tracks=[['纯音乐 1','舒缓纯音乐 · 本地音频',261.63],['纯音乐 2','舒缓纯音乐 · 本地音频',220],['纯音乐 3','舒缓纯音乐 · 本地音频',196],['纯音乐 4','舒缓纯音乐 · 本地音频',174.61]];const titles={test:['此刻，听见你的情绪','连接你的脑机设备，或先用模拟数据，开启一次情绪探索。'],result:['读懂此刻的自己','用一次小小的停顿，了解当前的状态。'],relax:['把这一刻，留给自己','选择喜欢的方式，让注意力慢慢回到当下。'],compare:['再感知一次，看看变化','在相同采集条件下，对比调节前后的指标。'],history:['回看你的情绪旅程','每一次测试与调节，都会成为了解自己的小小记录。'],ai:['让建议更贴近此刻','结合测试数据与主观感受，选择适合自己的调节方式。'],privacy:['掌握自己的数据','了解数据如何保存，并自主决定是否保留。'],plan:['让放松成为日常','根据最近的测试与使用记录，安排轻量的自我照顾计划。'],calendar:['记录每一天的状态','在日历中回看测试与调节的时间点。'],analytics:['看见自己的变化','用历史记录观察近期演示指标与调节习惯。'],calibration:['连接与校准设备','检查数据通道、连接状态与采集准备。'],profile:['认识自己的使用习惯','从主动记录中了解常用调节方式。'],feedback:['记录调节后的真实感受','用主观反馈完善下一次的个性化建议。'],reports:['回顾一段时间的体验','将已保存的测试与调节记录汇总成周期摘要。'],users:['管理课堂体验用户','管理本机演示昵称，不提供云端账号隔离。'],reminders:['安排适合自己的提醒','保存提醒偏好，帮助建立轻量的调节习惯。'],accessibility:['让界面更容易使用','根据阅读需求调整字体与对比度。']};function toast(t){$('#toast').textContent=t;$('#toast').style.display='block';setTimeout(()=>$('#toast').style.display='none',4000)}function go(p){if(running)return toast('请先完成或停止本次测试');stopAudio();playing=false;page=p;render()}document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>go(b.dataset.page));function applyPrefs(){let p={};try{p=JSON.parse(localStorage.getItem(PREF_KEY)||'{}')}catch(e){}document.body.classList.toggle('large-text',!!p.large);document.body.classList.toggle('high-contrast',!!p.contrast)}
-function render(){updateWelcome();document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===page));$('#crumb').textContent=(document.querySelector(`[data-page="${page}"] span`)?.textContent||"复测对比");$('#title').textContent=titles[page][0];$('#subtitle').textContent=titles[page][1];document.querySelectorAll('.steps span').forEach((e,i)=>e.classList.toggle('current',i===['test','result','relax','compare'].indexOf(page)));$('#content').innerHTML=page==='test'?testView():page==='result'?resultView():page==='relax'?relaxView():page==='history'?historyView():page==='ai'?aiView():page==='privacy'?privacyView():page==='plan'?planView():page==='calendar'?calendarView():page==='analytics'?analyticsView():page==='calibration'?calibrationView():page==='profile'?profileView():page==='feedback'?feedbackView():page==='reports'?reportsView():page==='users'?usersView():page==='reminders'?remindersView():page==='accessibility'?accessibilityView():compareView();bind();applyPrefs()}
+const projectMenu = $('#projectMenu');
+const closeProjectMenu = () => projectMenu.setAttribute('aria-expanded','false');
+document.addEventListener('click',event=>{
+ if(!event.target.closest('#projectNav, #projectMenu')) closeProjectMenu();
+});
+projectMenu.onclick = event => {
+ const open = projectMenu.getAttribute('aria-expanded') === 'true';
+ projectMenu.setAttribute('aria-expanded',String(!open));
+ if(!open && event.detail===0) $('#projectNav button').focus({preventScroll:true});
+};
+document.addEventListener('keydown',event=>{
+ if(event.key==='Escape' && projectMenu.getAttribute('aria-expanded')==='true'){
+  closeProjectMenu();
+  projectMenu.focus();
+ }
+});
+$('#projectNav').addEventListener('click',event=>{
+ if(event.target.closest('[data-page]') && projectMenu.getAttribute('aria-expanded')==='true'){
+  closeProjectMenu();
+  const title=$('#title');
+  title.tabIndex=-1;
+  title.focus({preventScroll:true});
+ }
+});
+function render(){updateWelcome();document.querySelectorAll('.mobile-tabs [data-page]').forEach(button=>{
+ if(button.dataset.page===page) button.setAttribute('aria-current','page');
+ else button.removeAttribute('aria-current');
+});document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===page));$('#crumb').textContent=(document.querySelector(`#projectNav [data-page="${page}"] span`)?.textContent||"复测对比");$('#title').textContent=titles[page][0];$('#subtitle').textContent=titles[page][1];document.querySelectorAll('.steps span').forEach((e,i)=>e.classList.toggle('current',i===['test','result','relax','compare'].indexOf(page)));$('#content').innerHTML=page==='test'?testView():page==='result'?resultView():page==='relax'?relaxView():page==='history'?historyView():page==='ai'?aiView():page==='privacy'?privacyView():page==='plan'?planView():page==='calendar'?calendarView():page==='analytics'?analyticsView():page==='calibration'?calibrationView():page==='profile'?profileView():page==='feedback'?feedbackView():page==='reports'?reportsView():page==='users'?usersView():page==='reminders'?remindersView():page==='accessibility'?accessibilityView():compareView();bind();applyPrefs()}
 
 const USER_KEY='neura_demo_users_v1', PREF_KEY='neura_ui_prefs_v1', REMIND_KEY='neura_reminders_v1', FEEDBACK_KEY='neura_feedback_v1';
 function updateWelcome(){
